@@ -196,20 +196,20 @@ button.ghost{background:transparent;color:#fff8ea;box-shadow:none;text-decoratio
 
 /* ---- 横画面対応 ----
    縦画面：.info と .stage は display:contents なので、HUD→盤面→ヒント表示→ボタン の並び（order で整える）。
-   横画面：左に .stage（盤面と、その下に4つのボタンを1列）、右に .info（手数の板とヒント表示）。
-   盤面サイズは game.js の sizeBoard が計算する（--sw は右側の幅）。 */
+   横画面：左に盤面（.stage）。右（.info）に、手数の板→ボタン4つ（2×2）→ヒント表示。
+   盤面は高さいっぱいに使える（下は広告バナーの分だけ空ける）。盤面サイズは game.js の sizeBoard が計算する（--sw は右側の幅）。 */
 .info,.stage{display:contents}
 .hud{order:1}#board{order:2}.hintMsg,.controls,.hintRow{order:3}
 @media (orientation:landscape){
  body{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
  #gameScreen{flex-direction:row;align-items:center;justify-content:center;gap:28px;padding-bottom:8px;font-size:clamp(13px,calc(var(--bw,356px)/34),17px)}
- .stage{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px; /* 盤面の下の出口の突起と、ボタンが重ならないよう上下は広め */width:max(var(--bw,0px),330px);align-items:stretch;order:1}
- .stage #board{grid-column:1/-1;justify-self:center;order:0}
- .stage .controls,.stage .hintRow{display:contents}
- .stage .wbtn{flex-direction:column;align-items:center;justify-content:center;gap:.2em;padding:.5em .2em;font-size:.82em;width:auto;margin:0}
- .info{display:flex;flex-direction:column;align-items:center;gap:.8em;width:var(--sw,240px);order:2}
- .info>.hud{width:100%;box-sizing:border-box;margin-bottom:0}
- .info>.hintMsg{width:100%;box-sizing:border-box;min-height:2.5em;display:flex;align-items:center;justify-content:center;line-height:1.25}
+ .stage{display:flex;align-items:center;justify-content:center;order:1}
+ .stage #board{order:0}
+ .info{display:grid;grid-template-columns:1fr 1fr;gap:.8em .6em;align-content:center;width:var(--sw,240px);order:2}
+ .info>.hud{grid-column:1/-1;order:0;width:auto;margin:0}
+ .info .controls,.info .hintRow{display:contents}
+ .info .wbtn{order:1;margin:0;width:auto}
+ .info>.hintMsg{grid-column:1/-1;order:2;min-height:2.5em;display:flex;align-items:center;justify-content:center;line-height:1.25}
  #bellBtn{right:max(12px,env(safe-area-inset-right,0px))}
 }
 /* 横画面のスマホ（高さが小さい）：レベル選択は5列×2段、タイトル・クリア画面も縮める */

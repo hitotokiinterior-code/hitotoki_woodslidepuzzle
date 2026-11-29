@@ -20,10 +20,11 @@ const pad2=n=>String(n).padStart(2,'0');
 function sizeBoard(){
   const cs=getComputedStyle(document.body);
   if(window.matchMedia('(orientation:landscape)').matches){
-    /* 横画面：左に盤面とその下のボタン列、右に手数の板(幅 sw)。上下左右の余白は body の実際の padding（ノッチ・バナー広告込み）から求める */
-    const sw=window.innerHeight<=520?240:320,BTN_H=56; /* BTN_H = 盤面の下のボタン1列の高さ（ボタン＋すき間） */
+    /* 横画面：左に盤面、右に手数の板とボタン(幅 sw)。上下左右の余白は body の実際の padding（ノッチ・バナー広告込み）から求める。
+       広告削除の購入後はバナー分の余白がなくなり、盤面が大きくなる */
+    const sw=window.innerHeight<=520?240:320;
     const padV=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),padH=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
-    CELL=Math.floor(Math.max(40,Math.min(150,(window.innerWidth-padH-sw-28-34)/COLS,(window.innerHeight-padV-8-30-BTN_H)/ROWS)));
+    CELL=Math.floor(Math.max(40,Math.min(150,(window.innerWidth-padH-sw-28-34)/COLS,(window.innerHeight-padV-8-30)/ROWS)));
     $('gameScreen').style.setProperty('--sw',sw+'px');
   }else{
     /* 縦画面：横幅いっぱい／縦に収まる大きさ */

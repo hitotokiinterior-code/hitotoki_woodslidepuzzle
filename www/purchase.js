@@ -22,6 +22,8 @@
     try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {}
     if (v && window.hideBannerAd) window.hideBannerAd(); // 表示中のバナーを消して、余白も戻す
     listeners.forEach(function (f) { try { f(removed); } catch (e) {} });
+    // バナー分の余白が空くので、画面の大きさを測り直して、盤面を大きく表示する（game.js の resize 処理）
+    try { window.dispatchEvent(new Event("resize")); } catch (e) {}
   }
 
   // App Storeに購入履歴を確認する。購入あり=true、なし=false、確認できなかった=null
