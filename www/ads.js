@@ -218,7 +218,7 @@
     hintDlg = document.createElement("div");
     hintDlg.className = "ovl"; // style.css の既存オーバーレイ
     hintDlg.innerHTML =
-      '<div class="sCard"><div class="sHead"><span>HINT</span></div><div class="sBody">' +
+      '<div class="sCard"><div class="sHead"><span>ヒントを見る</span></div><div class="sBody">' +
       '<div class="sText"><p id="hadMsg"></p></div>' +
       '<button class="sRow" id="hadGo"><span>広告を見る</span><span class="sR">›</span></button>' +
       '<button class="sRow" id="hadNo"><span>やめる</span></button></div></div>';
@@ -238,7 +238,7 @@
     if (!hintDlg) buildHintDlg();
     var msg = hintDlg.querySelector("#hadMsg");
     var go = hintDlg.querySelector("#hadGo");
-    msg.textContent = "動画広告を最後まで見ると、次の" + (n || 5) + "手ぶんのヒントが出ます。";
+    msg.textContent = "動画広告を見ると、次の" + (n || 5) + "手ぶんのヒントが見られます。広告を見ますか？";
     hintDlg.style.display = "flex";
     go.onclick = async function () {
       if (hintBusy) return;
