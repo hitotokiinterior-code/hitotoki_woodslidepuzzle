@@ -18,9 +18,18 @@ try{mute=localStorage.getItem('wood-mute')==='1'}catch(e){}
 /* ---- サイズ ---- */
 const pad2=n=>String(n).padStart(2,'0');
 function sizeBoard(){
-  /* 横幅いっぱい／縦に収まる大きさ（PCなど広い画面では高さに合わせてぐっと大きく） */
-  const ad=parseFloat(getComputedStyle(document.body).getPropertyValue('--ad-h'))||0;
-  CELL=Math.floor(Math.max(58,Math.min(150,(Math.min(window.innerWidth,900)-44)/COLS,(window.innerHeight-ad-385-CTL_LIFT)/ROWS)));
+  const cs=getComputedStyle(document.body);
+  if(window.matchMedia('(orientation:landscape)').matches){
+    /* 横画面：左に盤面とその下のボタン列、右に手数の板(幅 sw)。上下左右の余白は body の実際の padding（ノッチ・バナー広告込み）から求める */
+    const sw=window.innerHeight<=520?240:320,BTN_H=56; /* BTN_H = 盤面の下のボタン1列の高さ（ボタン＋すき間） */
+    const padV=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0),padH=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+    CELL=Math.floor(Math.max(40,Math.min(150,(window.innerWidth-padH-sw-28-34)/COLS,(window.innerHeight-padV-8-30-BTN_H)/ROWS)));
+    $('gameScreen').style.setProperty('--sw',sw+'px');
+  }else{
+    /* 縦画面：横幅いっぱい／縦に収まる大きさ */
+    const ad=parseFloat(cs.getPropertyValue('--ad-h'))||0;
+    CELL=Math.floor(Math.max(58,Math.min(150,(Math.min(window.innerWidth,900)-44)/COLS,(window.innerHeight-ad-385-CTL_LIFT)/ROWS)));
+  }
   $('gameScreen').style.setProperty('--bw',(CELL*COLS)+'px');
   board.style.width=(CELL*COLS)+'px';board.style.height=(CELL*ROWS)+'px';
 }
@@ -237,16 +246,42 @@ function spawnConfetti(){
 }
 function resetGame(){hintLeft=0;sizeBoard();pieces=clone(LEVELS[cur].pieces);moves=0;history=[];busy=false;$('parN').textContent=pad2(LEVELS[cur].ref);build();render();clearHint()}
 let resizeT;
-window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{
-  if($('gameScreen').style.display==='flex'&&pieces.length){sizeBoard();build();render()}},150)});
+const relayout=delay=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{
+  if($('gameScreen').style.display==='flex'&&pieces.length){sizeBoard();build();render()}},delay)};
+window.addEventListener('resize',()=>relayout(150));
+window.addEventListener('orientationchange',()=>relayout(400)); /* 回転直後は画面サイズの更新が遅れることがあるので、もう一度計算する */
 
 /* ---- ボタン ---- */
 $('undoBtn').addEventListener('click',()=>{if(busy||!history.length)return;clearHint();pieces=history.pop();moves=Math.max(0,moves-1);render();if(hintLeft>0)setTimeout(showHint,0);
   if(window.maybeShowInterstitialOnUndo&&!(window.TA&&TA.active))maybeShowInterstitialOnUndo()});
-$('resetBtn').addEventListener('click',resetGame);
+/* ---- 確認ダイアログ（ホーム・やり直す）：間違えて押しても大丈夫なように、ヒントの広告ダイアログと同じ見た目で確認する ---- */
+let cfmEl=null;
+function confirmDo(title,msg,okLabel,onOk){
+  if(!cfmEl){
+    cfmEl=document.createElement('div');cfmEl.className='ovl';
+    cfmEl.innerHTML='<div class="sCard"><div class="sHead"><span id="cfmTitle"></span></div><div class="sBody"><div class="sText"><p id="cfmMsg"></p></div><button class="sRow" id="cfmOk"><span id="cfmOkLabel"></span><span class="sR">›</span></button><button class="sRow" id="cfmNo"><span>やめる</span></button></div></div>';
+    document.body.appendChild(cfmEl);
+    const hide=()=>{cfmEl.style.display='none'};
+    $('cfmNo').onclick=hide;cfmEl.addEventListener('click',e=>{if(e.target===cfmEl)hide()});
+  }
+  $('cfmTitle').textContent=title;$('cfmMsg').textContent=msg;$('cfmOkLabel').textContent=okLabel;
+  $('cfmOk').onclick=()=>{cfmEl.style.display='none';onOk()};
+  cfmEl.style.display='flex';
+}
+/* やり直す：1手も動かしていないときは、確認なしでそのまま（何も失わないので） */
+$('resetBtn').addEventListener('click',()=>{
+  if(drag)return;
+  if(moves===0){resetGame();return}
+  confirmDo('やり直す','いまの'+moves+'手が消えます。やり直しますか？','やり直す',resetGame);
+});
 $('backBtn').addEventListener('click',backToList);
-$('homeBtn').addEventListener('click',()=>{if(window.TA&&TA.active){TA.quit();return}clearHint();$('win').style.display='none';backToList()});
-const afterClear=fn=>()=>{if(window.showInterstitialOnClear)showInterstitialOnClear();$('win').style.display='none';fn()};
+$('homeBtn').addEventListener('click',()=>{
+  if(drag)return;
+  const ta=!!(window.TA&&TA.active);
+  confirmDo('ホームへ戻る',ta?'タイムアタックをやめて、戻りますか？':'いまのステージをやめて、戻りますか？','戻る',()=>{
+    if(window.TA&&TA.active){TA.quit();return}clearHint();$('win').style.display='none';backToList()});
+});
+const afterClear=fn=>()=>{if(window.showInterstitialOnClear&&!(window.TA&&TA.active))showInterstitialOnClear(cur+1);$('win').style.display='none';fn()};
 $('retryBtn').addEventListener('click',afterClear(resetGame));
 $('nextBtn').addEventListener('click',afterClear(()=>startLevel(Math.min(cur+1,NLV-1))));
 $('toListBtn').addEventListener('click',afterClear(backToList));
