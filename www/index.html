@@ -34,13 +34,15 @@
   </div>
 </div>
 <div id="gameScreen">
-  <div class="side">
+  <div class="info">
   <div class="hud">
     <div class="hudTop"><span id="lvTitle"></span><span id="stageNo"></span></div>
     <div class="hudStats"><div><small>現在の手数</small><b id="moves">00</b></div><i></i><div><small>最小手数</small><b id="parN">00</b></div></div>
   </div>
-  <p class="cap">木箱を動かして、大切な石を出口へ導こう。</p>
   <div class="hintMsg" id="hintMsg"></div>
+  </div>
+  <div class="stage">
+  <div id="board"></div>
   <div class="controls">
     <button class="wbtn" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>ひとつ戻す</button>
     <button class="wbtn" id="homeBtn"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホーム</button>
@@ -50,7 +52,6 @@
     <button class="wbtn" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>ヒント</button>
   </div>
   </div>
-  <div id="board"></div>
   <button id="backBtn" hidden></button>
 </div>
 <div id="win"><div class="card" id="winCard">
