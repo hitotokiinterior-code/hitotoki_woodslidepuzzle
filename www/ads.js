@@ -28,9 +28,10 @@
   var REWARDED_AD_ID = TEST_REWARDED_ID;
 
   // 全画面広告の頻度
-  var INTERSTITIAL_EVERY_N_CLEARS = 3;   // クリア3回に1回
-  var INTERSTITIAL_MIN_INTERVAL_MS = 90 * 1000; // 前回表示から最低90秒
-  var CLEAR_COUNT_KEY = "wood-puzzle-clear-count";
+  // 全画面広告：ステージ5から。いったん出したら、次まで10分あける。
+  var INTERSTITIAL_SKIP_UP_TO_LEVEL = 4;       // 4 = レベル01〜04のクリアでは出さない（5から出す）
+  var INTERSTITIAL_MIN_INTERVAL_MS = 10 * 60 * 1000; // 前回の全画面広告から最低10分（0で毎回）
+  var AFTER_REWARDED_GUARD_MS = 30 * 1000;     // ヒント広告を見た直後の○秒は出さない（全画面広告の連続を避ける。0で無効）
 
   // バナーの高さは CSS変数 --ad-h に入れる。
   // 画面下の余白は style.css が --ad-h を使って確保している。
@@ -51,9 +52,15 @@
     );
   }
 
+  // 「広告削除」を購入済みなら、広告はすべて出さない（purchase.js）
+  function noAds() {
+    return !!(window.IAP && window.IAP.adsRemoved && window.IAP.adsRemoved());
+  }
+
   var readyPromise = null;
   var bannerShown = false;
   var interstitialReady = false;
+  var lastRewardedAt = 0;
   var lastInterstitialAt = 0;
 
   // 初期化は1回だけ。完了したら true、失敗したら false で解決する
@@ -100,7 +107,7 @@
 
   async function showBannerAd() {
     var AdMob = getAdMob();
-    if (!AdMob || bannerShown) return;
+    if (!AdMob || bannerShown || noAds()) return;
     var ok = await initAds();
     if (!ok) return;
     bannerShown = true;
@@ -198,7 +205,7 @@
           done();
         });
     }).then(function (ok) {
-      lastInterstitialAt = Date.now(); // 直後に全画面広告が重ならないようにする
+      lastRewardedAt = Date.now(); // 直後のクリア広告と重ならないようにする
       preloadRewarded();               // 次の広告を先読み
       return ok;
     });
@@ -227,7 +234,7 @@
   // game.js の「ヒント」ボタンから呼ばれる。報酬が付いたら onGranted() を呼ぶ。
   // ブラウザなど広告が無い環境では、確認なしでそのまま onGranted() する。
   function showRewardedForHint(onGranted, n) {
-    if (!getAdMob()) { onGranted(); return; }
+    if (noAds() || !getAdMob()) { onGranted(); return; } // 広告削除の購入済み／ブラウザでは、広告なしでヒント
     if (!hintDlg) buildHintDlg();
     var msg = hintDlg.querySelector("#hadMsg");
     var go = hintDlg.querySelector("#hadGo");
@@ -257,19 +264,13 @@
     };
   }
 
-  // クリア画面を閉じるタイミングで呼ばれる。
-  // クリア3回に1回、かつ前回の全画面広告から90秒以上たっているときだけ表示。
-  function showInterstitialOnClear() {
-    if (!getAdMob()) return;
-    var n = 0;
-    try {
-      n = parseInt(localStorage.getItem(CLEAR_COUNT_KEY) || "0", 10) + 1;
-      localStorage.setItem(CLEAR_COUNT_KEY, String(n));
-    } catch (e) {
-      return; // 保存できないときは広告を出さない（連続表示の防止）
-    }
-    if (n % INTERSTITIAL_EVERY_N_CLEARS !== 0) return;
+  // クリア画面のボタンを押したときに呼ばれる（levelNo は、いまクリアしたレベルの番号。1始まり）。
+  // ステージ5以降のクリアで、前回の全画面広告から10分たっていれば表示。広告削除の購入済み・ヒント広告の直後は出さない。
+  function showInterstitialOnClear(levelNo) {
+    if (noAds() || !getAdMob()) return;
+    if (levelNo <= INTERSTITIAL_SKIP_UP_TO_LEVEL) return;
     if (Date.now() - lastInterstitialAt < INTERSTITIAL_MIN_INTERVAL_MS) return;
+    if (Date.now() - lastRewardedAt < AFTER_REWARDED_GUARD_MS) return;
     showInterstitialAdNow();
   }
 

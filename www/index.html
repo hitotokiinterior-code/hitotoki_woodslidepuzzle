@@ -34,11 +34,11 @@
   </div>
 </div>
 <div id="gameScreen">
+  <div class="side">
   <div class="hud">
     <div class="hudTop"><span id="lvTitle"></span><span id="stageNo"></span></div>
     <div class="hudStats"><div><small>現在の手数</small><b id="moves">00</b></div><i></i><div><small>最小手数</small><b id="parN">00</b></div></div>
   </div>
-  <div id="board"></div>
   <p class="cap">木箱を動かして、大切な石を出口へ導こう。</p>
   <div class="hintMsg" id="hintMsg"></div>
   <div class="controls">
@@ -49,6 +49,8 @@
   <div class="hintRow">
     <button class="wbtn" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>ヒント</button>
   </div>
+  </div>
+  <div id="board"></div>
   <button id="backBtn" hidden></button>
 </div>
 <div id="win"><div class="card" id="winCard">
@@ -69,6 +71,7 @@
 <script src="solver.js"></script>
 <script src="game.js"></script>
 <script src="app-info.js"></script>
+<script src="purchase.js"></script>
 <script src="settings.js"></script>
 <script src="news.js"></script>
 <script src="timeattack.js"></script>
