@@ -105,9 +105,8 @@ button.ghost{background:transparent;color:#fff8ea;box-shadow:none;text-decoratio
 .hudStats i{width:1px;height:3em;background:rgba(214,172,112,.45)}
 .hudStats>div{text-align:center}.hudStats small{display:block;font-size:.72em;letter-spacing:.1em}
 .hudStats b{font-size:2.2em;font-weight:500;letter-spacing:.05em;line-height:1.1}
-.cap{display:flex;align-items:center;gap:.8em;width:var(--bw,356px);margin:.3em 0 0;font-family:var(--serif);font-size:.95em;color:#f6e8cc;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.cap::before,.cap::after,.lsLink::before,.lsLink::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(240,200,140,.85))}
-.cap::after,.lsLink::after{transform:scaleX(-1)}
+.lsLink::before,.lsLink::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(240,200,140,.85))}
+.lsLink::after{transform:scaleX(-1)}
 .hintMsg{font-size:.8em}
 .wbtn{display:flex;align-items:center;gap:.45em;border:1px solid rgba(214,172,112,.65);border-radius:999px;padding:.65em 1.1em;font-size:.95em;color:#f6e8cc;
  font-family:var(--serif);letter-spacing:.05em;background:var(--grain),linear-gradient(180deg,#6a4426,#3d2815);
@@ -138,7 +137,7 @@ button.ghost{background:transparent;color:#fff8ea;box-shadow:none;text-decoratio
 /* ボタン配置：上段=戻す/ホーム/やり直す、右下=ヒント。ヘッダーと盤面の間を少し空ける */
 .hud{margin-bottom:1.1em}
 .hintRow{display:flex;justify-content:flex-end;width:var(--bw,356px);margin-top:-.2em}
-.hintRow .wbtn{flex:0 0 33%}
+.hintRow .wbtn{flex:0 0 calc((100% - 1.2em)/3)} /* 上の3つのボタンと、同じ幅（すき間は .controls の gap:.6em ×2） */
 
 /* ゴールのブロック：宝石／石炭 */
 .piece[data-k=t][data-skin=ruby]{background-image:url(img/gem_ruby.jpg)}
@@ -194,3 +193,43 @@ button.ghost{background:transparent;color:#fff8ea;box-shadow:none;text-decoratio
 .taEntry{flex:none;margin:12px auto 0;padding:.7em 1.5em;font-size:.95rem}
 .taRes{text-align:center}.taBig{padding:.6em 0 .2em}.taBig b{font-size:4rem;font-weight:500;letter-spacing:.04em}.taBig span{margin-left:.4em}
 .taSub{font-size:.85rem;opacity:.85;margin-bottom:.8em;color:#ffe9a8}
+
+/* ---- 横画面対応 ----
+   縦画面：.info と .stage は display:contents なので、HUD→盤面→ヒント表示→ボタン の並び（order で整える）。
+   横画面：左に .stage（盤面と、その下に4つのボタンを1列）、右に .info（手数の板とヒント表示）。
+   盤面サイズは game.js の sizeBoard が計算する（--sw は右側の幅）。 */
+.info,.stage{display:contents}
+.hud{order:1}#board{order:2}.hintMsg,.controls,.hintRow{order:3}
+@media (orientation:landscape){
+ body{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+ #gameScreen{flex-direction:row;align-items:center;justify-content:center;gap:28px;padding-bottom:8px;font-size:clamp(13px,calc(var(--bw,356px)/34),17px)}
+ .stage{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px; /* 盤面の下の出口の突起と、ボタンが重ならないよう上下は広め */width:max(var(--bw,0px),330px);align-items:stretch;order:1}
+ .stage #board{grid-column:1/-1;justify-self:center;order:0}
+ .stage .controls,.stage .hintRow{display:contents}
+ .stage .wbtn{flex-direction:column;align-items:center;justify-content:center;gap:.2em;padding:.5em .2em;font-size:.82em;width:auto;margin:0}
+ .info{display:flex;flex-direction:column;align-items:center;gap:.8em;width:var(--sw,240px);order:2}
+ .info>.hud{width:100%;box-sizing:border-box;margin-bottom:0}
+ .info>.hintMsg{width:100%;box-sizing:border-box;min-height:2.5em;display:flex;align-items:center;justify-content:center;line-height:1.25}
+ #bellBtn{right:max(12px,env(safe-area-inset-right,0px))}
+}
+/* 横画面のスマホ（高さが小さい）：レベル選択は5列×2段、タイトル・クリア画面も縮める */
+@media (orientation:landscape) and (max-height:520px){
+ body{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + var(--ad-h,0px) + env(safe-area-inset-bottom,0px))}
+ #levelSelect{max-width:640px}
+ .plaque{padding:12px 16px 14px}.plaqueHead{margin-bottom:8px}
+ .lvGrid{grid-template-columns:repeat(5,1fr);grid-auto-rows:62px;min-height:0;gap:8px}
+ .lvCard{height:62px;padding:4px}
+ .pageNav{margin-top:8px}
+ #titleScreen .brand{top:6%}
+ #titleScreen .mark{width:clamp(44px,15vh,70px);margin-bottom:0}
+ #titleScreen .wordmark{width:clamp(140px,42vh,210px)}
+ #titleScreen .subline{font-size:.75rem;margin-top:.6vh}
+ #titleScreen .tapstart{top:auto;bottom:9%;transform:translateX(-50%)}
+ #win{padding:8px}
+ #win .card{padding:12px 22px 10px;max-width:300px}
+ #win .crown{display:none}#win h2{margin:0 0 6px;font-size:1.2rem}
+ #win .winStars{margin:0 0 6px;font-size:1.7rem}
+ #win .statbox{padding:8px 10px;margin-bottom:6px}
+ #win p.sub2{margin:0 0 6px}
+ .winbtns{margin-top:6px}
+}
